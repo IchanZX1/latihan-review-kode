@@ -1,0 +1,21 @@
+{
+  "name": "latihan-review-kode",
+  "version": "1.0.0",
+  "description": "Proyek latihan self-review dan refactoring standarisasi kode",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint src test bin",
+    "format:check": "prettier --check src test bin"
+  },
+  "keywords": [
+    "standarisasi-coding",
+    "code-review"
+  ],
+  "author": "Alif Taran Ihsan",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "8.57.1",
+    "prettier": "3.3.3"
+  }
+}
