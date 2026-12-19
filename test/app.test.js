@@ -1,42 +1,59 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { p } = require('../src/price');
-const { getData, list } = require('../src/user');
-const { fmt } = require('../src/format');
+const { calculateTotalPrice, createUserStore, formatRupiah } = require('../src');
 
-test('p menghitung total harga', () => {
-  assert.equal(p(2, 5000), 10000);
-  assert.equal(p(0, 5000), 0);
-  assert.equal(p(3, 2500), 7500);
+test('calculateTotalPrice menghitung total harga', () => {
+  assert.equal(calculateTotalPrice(2, 5000), 10000);
+  assert.equal(calculateTotalPrice(0, 5000), 0);
+  assert.equal(calculateTotalPrice(3, 2500), 7500);
 });
 
-test('p mengembalikan 0 untuk jumlah negatif', () => {
-  assert.equal(p(-1, 5000), 0);
+test('calculateTotalPrice menolak masukan tidak valid', () => {
+  assert.equal(calculateTotalPrice(-1, 5000), 0);
+  assert.equal(calculateTotalPrice(2, -5000), 0);
+  assert.equal(calculateTotalPrice(Number.NaN, 5000), 0);
+  assert.equal(calculateTotalPrice(2, Number.POSITIVE_INFINITY), 0);
 });
 
-test('getData menyimpan pengguna baru', () => {
-  const user = getData('Alif', 'admin');
-  assert.equal(user.n, 'Alif');
-  assert.equal(user.r, 'admin');
-  assert.equal(user.p, 'admin123');
-  assert.equal(list().length, 1);
+test('createUserStore menambahkan pengguna dengan role default', () => {
+  const store = createUserStore();
+  const user = store.addUser('  Alif  ');
+
+  assert.deepEqual(user, { name: 'Alif', role: 'user' });
+  assert.deepEqual(store.listUsers(), [{ name: 'Alif', role: 'user' }]);
 });
 
-test('getData menolak nama kosong', () => {
-  assert.equal(getData(''), null);
+test('createUserStore tidak membocorkan password atau referensi internal', () => {
+  const store = createUserStore();
+  const admin = store.addUser('Alif', 'admin');
+
+  assert.deepEqual(admin, { name: 'Alif', role: 'admin' });
+  assert.equal('password' in admin, false);
+
+  admin.name = 'Diubah';
+  assert.equal(store.listUsers()[0].name, 'Alif');
 });
 
-test('list mengembalikan daftar pengguna', () => {
-  assert.ok(Array.isArray(list()));
+test('createUserStore menolak nama kosong atau bukan string', () => {
+  const store = createUserStore();
+
+  assert.equal(store.addUser(''), null);
+  assert.equal(store.addUser('   '), null);
+  assert.equal(store.addUser(null), null);
+  assert.equal(store.listUsers().length, 0);
 });
 
-test('fmt memformat angka menjadi rupiah', () => {
-  assert.equal(fmt(1500000), 'Rp1.500.000');
-  assert.equal(fmt(0), 'Rp0');
-  assert.equal(fmt(-2500), '-Rp2.500');
+test('formatRupiah memformat angka dengan pemisah ribuan', () => {
+  assert.equal(formatRupiah(1500000), 'Rp1.500.000');
+  assert.equal(formatRupiah(0), 'Rp0');
+  assert.equal(formatRupiah(999), 'Rp999');
+  assert.equal(formatRupiah(-2500), '-Rp2.500');
+  assert.equal(formatRupiah(1234.6), 'Rp1.235');
 });
 
-test('fmt menangani nilai tidak valid', () => {
-  assert.equal(fmt(undefined), 'Rp0');
-  assert.equal(fmt(NaN), 'Rp0');
+test('formatRupiah menangani nilai tidak valid', () => {
+  assert.equal(formatRupiah(undefined), 'Rp0');
+  assert.equal(formatRupiah(null), 'Rp0');
+  assert.equal(formatRupiah(Number.NaN), 'Rp0');
+  assert.equal(formatRupiah(Number.POSITIVE_INFINITY), 'Rp0');
 });

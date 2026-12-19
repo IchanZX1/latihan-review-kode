@@ -1,5 +1,5 @@
-// entry point proyek
-var price = require('./price');
-var user = require('./user');
-var format = require('./format');
-module.exports = { price: price, user: user, format: format };
+const { calculateTotalPrice } = require('./price');
+const { createUserStore } = require('./user');
+const { formatRupiah } = require('./format');
+
+module.exports = { calculateTotalPrice, createUserStore, formatRupiah };
