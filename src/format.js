@@ -1,2 +1,21 @@
-function fmt(n){if(n==undefined)return "Rp0";if(isNaN(n))return "Rp0";var neg=n<0;var v=Math.abs(n);var r=Math.round(v);var s=String(r);var out="";while(s.length>3){out="."+s.slice(-3)+out;s=s.slice(0,-3);}return (neg?"-Rp":"Rp")+s+out;}
-module.exports = { fmt: fmt };
+const THOUSANDS_SEPARATOR = '.';
+const DIGIT_GROUP_PATTERN = /\B(?=(\d{3})+(?!\d))/g;
+
+/**
+ * Memformat angka menjadi Rupiah tanpa angka desimal.
+ * @param {number} amount - Nilai angka yang akan diformat.
+ * @returns {string} String Rupiah, misalnya "Rp1.500.000".
+ */
+function formatRupiah(amount) {
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) {
+    return 'Rp0';
+  }
+
+  const rounded = Math.round(Math.abs(amount));
+  const sign = amount < 0 && rounded > 0 ? '-' : '';
+  const groupedDigits = String(rounded).replace(DIGIT_GROUP_PATTERN, THOUSANDS_SEPARATOR);
+
+  return `${sign}Rp${groupedDigits}`;
+}
+
+module.exports = { formatRupiah };

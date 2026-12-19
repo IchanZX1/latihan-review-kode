@@ -1,9 +1,8 @@
-// Demo penggunaan modul (baseline)
-var price = require('../src/price');
-var user = require('../src/user');
-var format = require('../src/format');
+const { calculateTotalPrice, createUserStore, formatRupiah } = require('../src');
 
-var total = price.p(2, 5000);
-var pengguna = user.getData('Alif', 'admin');
-console.log('Total:', format.fmt(total));
-console.log('Pengguna:', pengguna);
+const total = calculateTotalPrice(2, 5000);
+const store = createUserStore();
+const user = store.addUser('Alif', 'admin');
+
+process.stdout.write(`Total: ${formatRupiah(total)}\n`);
+process.stdout.write(`Pengguna: ${JSON.stringify(user)}\n`);
